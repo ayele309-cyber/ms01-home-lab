@@ -3,9 +3,13 @@
 I am building this home lab to practice IT support and cybersecurity skills and document what I learn.
 
 ## Equipment
-- MINISFORUM MS-01 — lab computer, currently running Windows 11
-- Laptop — used to manage the lab and write documentation
-
+- **Lab computer:** MINISFORUM MS-01
+- **Processor:** Intel Core i9-13900H, 14 cores and 20 logical processors
+- **Memory:** 64 GB RAM
+- **Storage:** Kingston OM8TAP41024K1-A00 NVMe SSD, 954 GB shown in Windows
+- **Operating system:** Windows 11 Pro
+- **Virtualization:** Enabled
+- **Management laptop:** Used to access GitHub and document the lab
 ## Planned Projects
 - Install and configure Proxmox
 - Set up Windows Server with Active Directory and DNS
@@ -15,9 +19,7 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - Explore security monitoring with Wazuh
 
 ## Progress
-- [x] Create a GitHub account
-- [x] Create this repository
-- [ ] Confirm the MS-01 hardware specifications
+- [x] Confirm the MS-01 hardware specifications
 - [ ] Plan the network and virtual machines
 - [ ] Complete and document the first lab
 
