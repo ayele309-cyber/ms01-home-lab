@@ -25,3 +25,8 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 
 ## Documentation
 Each project will include its goal, setup steps, screenshots, troubleshooting notes, and lessons learned.
+## Hardware Verification
+
+Confirmed the CPU specifications and that hardware virtualization is enabled.
+
+![CPU specifications and virtualization enabled](cpu-virtualization.png)
