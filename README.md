@@ -30,3 +30,14 @@ Each project will include its goal, setup steps, screenshots, troubleshooting no
 Confirmed the CPU specifications and that hardware virtualization is enabled.
 
 ![CPU specifications and virtualization enabled](cpu-virtualization.png)
+## Network Verification
+
+The MS-01 connects by Ethernet to a TP-Link extender, which connects wirelessly to the Verizon router.
+
+- Router connectivity: 4 replies, 0% packet loss.
+- Internet connectivity: 4 replies, 0% packet loss.
+- DNS: Successfully resolved github.com.
+
+These checks confirm basic connectivity; they do not measure download speed or long-term stability.
+
+![Network connectivity and DNS tests](Network-verification.png)
