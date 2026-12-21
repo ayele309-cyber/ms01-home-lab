@@ -41,3 +41,30 @@ The MS-01 connects by Ethernet to a TP-Link extender, which connects wirelessly 
 These checks confirm basic connectivity; they do not measure download speed or long-term stability.
 
 ![Network connectivity and DNS tests](Network-verification.png)
+## Proxmox Installation
+
+Installed Proxmox VE on the MINISFORUM MS-01 and reached its web management interface.
+
+- [x] Install Proxmox VE
+- [x] Access the web interface
+- [ ] Create the first virtual machine
+
+## WireGuard VPN
+
+Configured WireGuard to practice secure access to the home lab.
+
+- Configured a UDP port-forwarding rule on the home router.
+- Connected the WireGuard client.
+- Reached the Proxmox login page from my phone.
+
+### Lessons Learned
+
+- WireGuard uses UDP for its VPN traffic.
+- TCP and UDP do not provide encryption by themselves.
+- WireGuard and Wireshark serve different purposes: VPN connectivity and packet analysis.
+
+### Next Steps
+
+- Verify VPN access with phone Wi-Fi disabled.
+- Add screenshots with sensitive information removed.
+- Create a Windows Server VM for Active Directory and DNS practice.
