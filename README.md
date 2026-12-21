@@ -48,6 +48,7 @@ Installed Proxmox VE on the MINISFORUM MS-01 and reached its web management inte
 - [x] Install Proxmox VE
 - [x] Access the web interface
 - [x] Create the first virtual machine: vpn01 (VM 100)
+![Proxmox vpn01 VM running with 2 CPUs, 2 GB RAM, and a 32 GB disk](proxmox-vpn01.png)
 ## WireGuard VPN
 
 Configured WireGuard to practice secure access to the home lab.
