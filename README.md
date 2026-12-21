@@ -47,8 +47,7 @@ Installed Proxmox VE on the MINISFORUM MS-01 and reached its web management inte
 
 - [x] Install Proxmox VE
 - [x] Access the web interface
-- [ ] Create the first virtual machine
-
+- [x] Create the first virtual machine: vpn01 (VM 100)
 ## WireGuard VPN
 
 Configured WireGuard to practice secure access to the home lab.
