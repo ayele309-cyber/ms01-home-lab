@@ -7,21 +7,23 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - **Processor:** Intel Core i9-13900H, 14 cores and 20 logical processors
 - **Memory:** 64 GB RAM
 - **Storage:** Kingston OM8TAP41024K1-A00 NVMe SSD, 954 GB shown in Windows
-- **Operating system:** Windows 11 Pro
+- **Initial operating system:** Windows 11 Pro; now running Proxmox VE
 - **Virtualization:** Enabled
 - **Management laptop:** Used to access GitHub and document the lab
-## Planned Projects
-- Install and configure Proxmox
-- Set up Windows Server with Active Directory and DNS
-- Connect a Windows 11 client to the domain
-- Practice Ubuntu administration
-- Analyze network traffic with Wireshark
-- Explore security monitoring with Wazuh
+## Project Roadmap
+- [x] Install and configure Proxmox
+- [x] Set up Windows Server with Active Directory and DNS
+- [x] Connect a Windows 11 client to the domain
+- [x] Create organizational units, a test user, and a security group
+- [ ] Practice Group Policy and group-based file permissions
+- [ ] Practice Ubuntu administration
+- [ ] Analyze network traffic with Wireshark
+- [ ] Explore security monitoring with Wazuh
 
 ## Progress
 - [x] Confirm the MS-01 hardware specifications
-- [ ] Plan the network and virtual machines
-- [ ] Complete and document the first lab
+- [x] Plan the network and virtual machines
+- [x] Document Proxmox, WireGuard, and Active Directory evidence
 
 ## Documentation
 Each project will include its goal, setup steps, screenshots, troubleshooting notes, and lessons learned.
@@ -32,7 +34,7 @@ Confirmed the CPU specifications and that hardware virtualization is enabled.
 ![CPU specifications and virtualization enabled](cpu-virtualization.png)
 ## Network Verification
 
-The MS-01 connects by Ethernet to a TP-Link extender, which connects wirelessly to the Verizon router.
+In the initial network setup, the MS-01 connected by Ethernet to a TP-Link extender, which connected wirelessly to the Verizon router.
 
 - Router connectivity: 4 replies, 0% packet loss.
 - Internet connectivity: 4 replies, 0% packet loss.
@@ -66,5 +68,29 @@ Configured WireGuard to practice secure access to the home lab.
 ### Next Steps
 
 - Verify VPN access with phone Wi-Fi disabled.
-- Add screenshots with sensitive information removed.
-- Create a Windows Server VM for Active Directory and DNS practice.
+- Document additional remote-access troubleshooting as needed.
+
+## Windows Server and Active Directory Lab
+
+| VM ID | VM | Role |
+| --- | --- | --- |
+| 100 | vpn01 | WireGuard VPN |
+| 101 | Win-Client | Windows 11 (WIN11-CLIENT01) |
+| 102 | DC01 | Windows Server 2025, AD DS, DNS |
+
+- Created the `corp.test` Active Directory forest and verified AD DS and DNS services.
+- Joined WIN11-CLIENT01 to the domain and verified `DomainJoined: YES` and its computer object in AD.
+- Created IT, Human Resource, Finance, Sales, and Workstations organizational units.
+- Created test user John Smith and the IT-Staff security group; verified group membership.
+- Documented an object-picker lookup error and how it was resolved.
+
+![AD DS and DNS services running on DC01](dc01-ad-dns-services.jpeg)
+
+![Windows 11 domain membership verification](win11-client-domain-verified.jpeg)
+
+[Read the full Active Directory lab walkthrough and view all nine cropped original screenshots](active-directory-lab.md).
+
+### Next Steps
+
+- Verify the test user's domain login and rerun domain controller health checks.
+- Practice account resets and unlocks, group-based shared-folder permissions, and Group Policy.
