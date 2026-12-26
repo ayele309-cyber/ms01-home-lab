@@ -15,7 +15,11 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - [x] Set up Windows Server with Active Directory and DNS
 - [x] Connect a Windows 11 client to the domain
 - [x] Create organizational units, a test user, and a security group
-- [ ] Practice Group Policy and group-based file permissions
+- [x] Verify additional AD user and IT-Staff group membership
+- [x] Practice password reset and forced password change
+- [x] Create departmental file-server folders and inspect NTFS permissions
+- [ ] Publish SMB shares and verify allowed/denied access
+- [ ] Practice account unlock and Group Policy
 - [ ] Practice Ubuntu administration
 - [ ] Analyze network traffic with Wireshark
 - [ ] Explore security monitoring with Wazuh
@@ -77,6 +81,7 @@ Configured WireGuard to practice secure access to the home lab.
 | 100 | vpn01 | WireGuard VPN |
 | 101 | Win-Client | Windows 11 (WIN11-CLIENT01) |
 | 102 | DC01 | Windows Server 2025, AD DS, DNS |
+| 106 | FS01 | Windows Server file-server lab (in progress) |
 
 - Created the `corp.test` Active Directory forest and verified AD DS and DNS services.
 - Joined WIN11-CLIENT01 to the domain and verified `DomainJoined: YES` and its computer object in AD.
@@ -90,7 +95,14 @@ Configured WireGuard to practice secure access to the home lab.
 
 [Read the full Active Directory lab walkthrough and view all nine cropped original screenshots](active-directory-lab.md).
 
+## IT Support Specialist Project — December 25–26, 2026
+
+Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a password reset, domain discovery, departmental folder creation and an initial NTFS permissions audit.
+
+[Read the IT Support Specialist lab, troubleshooting cases and commands](it-support-specialist-lab.md).
+
 ### Next Steps
 
-- Verify the test user's domain login and rerun domain controller health checks.
-- Practice account resets and unlocks, group-based shared-folder permissions, and Group Policy.
+- Verify John’s password change at domain sign-in; practice account unlock and rerun domain controller health checks.
+- Complete FS01 identity/domain checks, configure group-based NTFS and SMB permissions, and test authorized and unauthorized access from Windows 11.
+- Practice Group Policy and document the remaining support tickets.
