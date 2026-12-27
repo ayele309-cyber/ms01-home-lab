@@ -1,6 +1,6 @@
 # IT Support Specialist Lab
 
-**Lab dates:** December 25–26, 2026  
+**Lab dates:** December 25–27, 2026  
 **Environment:** MS-01 / Proxmox VE, Windows Server, Windows 11, Active Directory (`corp.test`).
 
 ## Objective
@@ -89,11 +89,28 @@ Get-ADDefaultDomainPasswordPolicy
 | PasswordExpired | True |
 | pwdLastSet | 0 |
 | Client | Windows displayed the password-change form for `CORP\jmith` |
-| Final login | Not successful; exact error not captured |
+| Initial login attempt | Not successful; exact error not captured |
 
 Reviewed the default password policy: complexity enabled, minimum length 7, password history 24, minimum age 1 day and maximum age 42 days. These are observed lab settings, not recommended production settings. The cause of the unsuccessful password change was not established.
 
-**Status:** Password reset and forced-change prompt verified. Ticket remains open until the final password change and successful domain sign-in are demonstrated. No credentials are recorded.
+### Resolution — December 26
+
+Reset the temporary password again, required a change at sign-in, completed the Windows password-change form, and logged in successfully. On the workstation, `whoami` returned `corp\jmith`.
+
+Verified the final account state on DC01:
+
+~~~powershell
+Get-ADUser jmith -Properties PasswordExpired, PasswordLastSet |
+    Select-Object Name, PasswordExpired, PasswordLastSet
+~~~
+
+| Check | Verified result |
+| --- | --- |
+| Signed-in identity | corp\jmith |
+| PasswordExpired | False |
+| PasswordLastSet | December 26, 2026, 9:14:28 PM (server display) |
+
+**Status: Resolved (HD-003).** The administrator reset, required password change and successful user sign-in were verified. The original failed sign-in's exact cause remains unknown. No credentials are recorded.
 
 ## 4. File-server preparation and DNS troubleshooting
 
@@ -178,7 +195,29 @@ whoami
 
 **Outcome:** User access was restored and verified. The account likely recovered automatically after the 10-minute duration; the manual unlock command was practiced, but a locked-to-unlocked transition caused by that command was not demonstrated. A repeat test before the timer expires would validate manual recovery.
 
-**Rollback pending:** Restore the original lab setting if desired and verify the threshold. This is a lab rollback only, not a production security recommendation.
+### Repeat exercise — December 27
+
+Verified the original threshold had been restored to 0 and no locked users were listed. Re-enabled the five-attempt threshold for a repeat test.
+
+Practiced the help desk sequence: **Search → Check → Unlock → Verify**.
+
+~~~powershell
+Search-ADAccount -LockedOut -UsersOnly
+Get-ADUser sjohnson -Properties LockedOut |
+    Select-Object Name, LockedOut
+Unlock-ADAccount sjohnson
+Get-ADUser sjohnson -Properties LockedOut |
+    Select-Object Name, LockedOut
+~~~
+
+- Screenshot evidence confirmed Sarah's account was locked (`True`) after the policy change and unlocked (`False`) at the final check.
+- A misspelling, `Unlack-ADAccount`, produced a CommandNotFoundException. Corrected command spelling and reported completing the full workflow.
+- The exact timing of the successful manual unlock was not captured, so the screenshots alone do not establish whether manual intervention or automatic recovery caused the second transition.
+- Sarah's successful domain sign-in was verified during the first exercise; a fresh sign-in after the repeat test was not separately captured.
+
+**Status: Account recovery verified; manual unlock workflow practiced.** The original threshold rollback was verified before the repeat exercise. The five-attempt threshold was then re-enabled for continued lab practice; no subsequent rollback was recorded.
+
+Optional rollback command for the isolated lab (not a production recommendation):
 
 ~~~powershell
 Set-ADDefaultDomainPasswordPolicy -Identity corp.test -LockoutThreshold 0
@@ -191,9 +230,9 @@ Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold
 | --- | --- | --- |
 | HD-001 — Domain discovery / DNS | Checked membership and secure channel, corrected command context, verified internal DNS and DC discovery | Verified checks |
 | HD-002 — User/group administration | Created user, assigned IT-Staff membership, verified the group | Verified |
-| HD-003 — Password reset | Reset password, verified forced-change flag and Windows prompt; final sign-in unsuccessful | Open; troubleshooting pending |
+| HD-003 — Password reset | Reset password, forced change, verified successful domain sign-in and updated PasswordLastSet | Resolved |
 | HD-004 — File-server access | Prepared FS01, created departmental folders, audited initial ACL and group membership | In progress; SMB and access tests pending |
-| HD-005 — Account lockout | Configured lab threshold, detected lockout, practiced unlock command, verified restored domain sign-in | User access verified; manual transition and policy rollback pending |
+| HD-005 — Account lockout | Configured threshold, detected lockout, practiced manual unlock, verified unlocked state and restored domain sign-in; verified rollback before repeat test | Recovery verified; manual workflow reported complete, exact transition timing not independently verified |
 
 ## Lessons learned
 
