@@ -17,11 +17,12 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - [x] Create organizational units, a test user, and a security group
 - [x] Verify additional AD user and IT-Staff group membership
 - [x] Practice password reset and verify forced-change prompt
-- [ ] Complete John's password change and verify domain sign-in
+- [x] Complete John's password change and verify domain sign-in
 - [x] Create departmental file-server folders and inspect NTFS permissions
 - [ ] Publish SMB shares and verify allowed/denied access
 - [x] Detect account lockout, practice unlock command, and verify restored domain sign-in
-- [ ] Demonstrate manual unlock before automatic recovery and verify lab policy rollback
+- [x] Repeat account lockout recovery workflow and verify original policy rollback before repeat test
+- [ ] Optional evidence refinement: capture manual unlock immediately between locked and unlocked checks
 - [ ] Practice Group Policy
 - [ ] Practice Ubuntu administration
 - [ ] Analyze network traffic with Wireshark
@@ -98,14 +99,15 @@ Configured WireGuard to practice secure access to the home lab.
 
 [Read the full Active Directory lab walkthrough and view all nine cropped original screenshots](active-directory-lab.md).
 
-## IT Support Specialist Project — December 25–26, 2026
+## IT Support Specialist Project — December 25–27, 2026
 
-Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a password reset and forced-change prompt, domain discovery, departmental folder creation, an initial NTFS permissions audit, and account lockout recovery with successful domain sign-in.
+Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a completed password reset and forced password change with successful domain sign-in, domain discovery, departmental folder creation, an initial NTFS permissions audit, and account lockout recovery with successful domain sign-in.
 
 [Read the IT Support Specialist lab, troubleshooting cases and commands](it-support-specialist-lab.md).
 
 ### Next Steps
 
-- Resolve John’s password-change sign-in issue; repeat a manual unlock before automatic recovery, verify lab policy rollback, and rerun domain controller health checks.
+- Practice Group Policy (GPO) creation, linking, refresh and verification; rerun domain controller health checks.
+- Optional: capture the exact manual unlock transition in one screenshot; account recovery and the final unlocked state have already been verified.
 - Complete FS01 identity/domain checks, configure group-based NTFS and SMB permissions, and test authorized and unauthorized access from Windows 11.
-- Practice Group Policy and document the remaining support tickets.
+- Document the remaining support tickets.
