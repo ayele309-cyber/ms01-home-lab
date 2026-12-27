@@ -5,7 +5,7 @@
 
 ## Objective
 
-Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, and prepare department-specific file shares. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update.
+Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, troubleshoot account lockout, and prepare department-specific file shares. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update.
 
 ## Environment
 
@@ -72,7 +72,28 @@ Set-ADUser jmith -ChangePasswordAtLogon $true
 
 **Observed:** John was enabled and not locked out. The reset completed without an error; `pwdLastSet` returned `0`, confirming the next-logon password-change requirement in this lab. No plaintext password is recorded.
 
-**Status:** Reset configuration verified; final user sign-in/password change still to be verified. An account unlock was not necessary in this case.
+### Follow-up — December 26
+
+Repeated the password reset using the secure prompt and verified the forced-change state on DC01:
+
+~~~powershell
+Get-ADUser jmith -Properties LockedOut, PasswordExpired, pwdLastSet |
+    Select-Object Name, Enabled, LockedOut, PasswordExpired, pwdLastSet
+Get-ADDefaultDomainPasswordPolicy
+~~~
+
+| Check | Observed result |
+| --- | --- |
+| Enabled | True |
+| LockedOut | False |
+| PasswordExpired | True |
+| pwdLastSet | 0 |
+| Client | Windows displayed the password-change form for `CORP\jmith` |
+| Final login | Not successful; exact error not captured |
+
+Reviewed the default password policy: complexity enabled, minimum length 7, password history 24, minimum age 1 day and maximum age 42 days. These are observed lab settings, not recommended production settings. The cause of the unsuccessful password change was not established.
+
+**Status:** Password reset and forced-change prompt verified. Ticket remains open until the final password change and successful domain sign-in are demonstrated. No credentials are recorded.
 
 ## 4. File-server preparation and DNS troubleshooting
 
@@ -109,14 +130,70 @@ net group IT-Staff /domain
 
 **Remaining work:** Confirm which server hosts the folders, verify its hostname, domain membership and trust, then configure least-privilege NTFS and SMB permissions while retaining SYSTEM and administrator access. Review existing ACLs before changing inheritance. Use `Get-SmbShare` and `Get-SmbShareAccess` to verify share configuration. From a Windows client, test the real UNC path with an authorized IT member and a nonmember account, including read, write and denied-access checks. Document the results before closing the ticket.
 
+## 6. Help desk case: account lockout and recovery (HD-005)
+
+**Scenario:** A test user, Sarah Johnson (`sjohnson`), cannot sign in following failed password attempts. Practice identifying account lockout, reviewing account status, invoking the unlock command and confirming restored access.
+
+### Lab-only policy configuration
+
+The original default domain lockout threshold was 0 (automatic lockout disabled). Temporarily configured a threshold of 5 for this exercise on the isolated lab domain.
+
+~~~powershell
+Set-ADDefaultDomainPasswordPolicy -Identity corp.test -LockoutThreshold 5
+Get-ADDefaultDomainPasswordPolicy |
+    Select-Object LockoutThreshold, LockoutDuration, LockoutObservationWindow
+~~~
+
+| Policy | Verified value | Meaning |
+| --- | --- | --- |
+| LockoutThreshold | 5 | Failed attempts required to lock the account |
+| LockoutDuration | 10 minutes | Time an account stays locked unless manually unlocked |
+| LockoutObservationWindow | 10 minutes | Interval after the last failed attempt before the counter resets |
+
+### Detect and recover
+
+Simulated failed sign-ins using only the designated test account. Both domain-controller checks identified Sarah as locked:
+
+~~~powershell
+Search-ADAccount -LockedOut -UsersOnly
+Get-ADUser sjohnson -Properties LockedOut |
+    Select-Object Name, LockedOut
+~~~
+
+| Stage | Observed result |
+| --- | --- |
+| Initial detection | Sarah Johnson, LockedOut = True |
+| Subsequent check | LockedOut = False before manual unlock |
+| Manual unlock command | Executed without error; account was already unlocked |
+| Post-command check | Sarah Johnson, Enabled = True, LockedOut = False |
+| Windows 11 sign-in | Successful; `whoami` returned `corp\sjohnson` |
+
+~~~powershell
+Unlock-ADAccount -Identity sjohnson
+Get-ADUser sjohnson -Properties LockedOut |
+    Select-Object Name, Enabled, LockedOut
+# Run on the Windows client after sign-in:
+whoami
+~~~
+
+**Outcome:** User access was restored and verified. The account likely recovered automatically after the 10-minute duration; the manual unlock command was practiced, but a locked-to-unlocked transition caused by that command was not demonstrated. A repeat test before the timer expires would validate manual recovery.
+
+**Rollback pending:** Restore the original lab setting if desired and verify the threshold. This is a lab rollback only, not a production security recommendation.
+
+~~~powershell
+Set-ADDefaultDomainPasswordPolicy -Identity corp.test -LockoutThreshold 0
+Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold
+~~~
+
 ## Training ticket status
 
 | Case | Work performed | Status |
 | --- | --- | --- |
 | HD-001 — Domain discovery / DNS | Checked membership and secure channel, corrected command context, verified internal DNS and DC discovery | Verified checks |
 | HD-002 — User/group administration | Created user, assigned IT-Staff membership, verified the group | Verified |
-| HD-003 — Password reset | Checked status, reset password, required next-logon change | Pending final user sign-in |
+| HD-003 — Password reset | Reset password, verified forced-change flag and Windows prompt; final sign-in unsuccessful | Open; troubleshooting pending |
 | HD-004 — File-server access | Prepared FS01, created departmental folders, audited initial ACL and group membership | In progress; SMB and access tests pending |
+| HD-005 — Account lockout | Configured lab threshold, detected lockout, practiced unlock command, verified restored domain sign-in | User access verified; manual transition and policy rollback pending |
 
 ## Lessons learned
 
@@ -124,6 +201,7 @@ net group IT-Staff /domain
 - Validate DNS separately from IP connectivity and authentication.
 - Use exact account names and parameter spelling; read error messages before retrying.
 - Security-group membership is not a substitute for checking effective file and share permissions.
+- Distinguish automatic account recovery from a verified manual unlock; check the account before and after making changes.
 - Document objective evidence, avoid exposing credentials, and do not close a ticket before verifying the user's outcome.
 
 [Back to the home lab overview](README.md)
