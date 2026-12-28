@@ -215,7 +215,25 @@ Get-ADUser sjohnson -Properties LockedOut |
 - The exact timing of the successful manual unlock was not captured, so the screenshots alone do not establish whether manual intervention or automatic recovery caused the second transition.
 - Sarah's successful domain sign-in was verified during the first exercise; a fresh sign-in after the repeat test was not separately captured.
 
-**Status: Account recovery verified; manual unlock workflow practiced.** The original threshold rollback was verified before the repeat exercise. The five-attempt threshold was then re-enabled for continued lab practice; no subsequent rollback was recorded.
+### Final manual unlock verification — December 27
+
+Captured all three commands and their results together on DC01:
+
+~~~powershell
+Get-ADUser sjohnson -Properties LockedOut | Select-Object Name, LockedOut
+Unlock-ADAccount sjohnson
+Get-ADUser sjohnson -Properties LockedOut | Select-Object Name, LockedOut
+~~~
+
+| Step | Observed result |
+| --- | --- |
+| Check before unlock | Sarah Johnson — True |
+| Manual unlock | Command completed without errors |
+| Verify after unlock | Sarah Johnson — False |
+
+The final screenshot records the locked-to-unlocked transition with the administrator's unlock command between the two checks. Together with the earlier verified successful domain sign-in, this completes the account recovery exercise.
+
+**Status: Resolved (HD-005).** Manual unlock verification completed. The original threshold rollback was verified before the repeat exercise; the five-attempt threshold was subsequently re-enabled for continued lab practice.
 
 Optional rollback command for the isolated lab (not a production recommendation):
 
@@ -232,7 +250,7 @@ Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold
 | HD-002 — User/group administration | Created user, assigned IT-Staff membership, verified the group | Verified |
 | HD-003 — Password reset | Reset password, forced change, verified successful domain sign-in and updated PasswordLastSet | Resolved |
 | HD-004 — File-server access | Prepared FS01, created departmental folders, audited initial ACL and group membership | In progress; SMB and access tests pending |
-| HD-005 — Account lockout | Configured threshold, detected lockout, practiced manual unlock, verified unlocked state and restored domain sign-in; verified rollback before repeat test | Recovery verified; manual workflow reported complete, exact transition timing not independently verified |
+| HD-005 — Account lockout | Configured threshold, detected lockout, practiced manual unlock, verified unlocked state and restored domain sign-in; verified rollback before repeat test | Resolved; manual unlock verified with before-and-after checks |
 
 ## Lessons learned
 
