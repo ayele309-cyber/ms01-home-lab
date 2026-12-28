@@ -23,7 +23,8 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - [x] Detect account lockout, practice unlock command, and verify restored domain sign-in
 - [x] Repeat account lockout recovery workflow and verify original policy rollback before repeat test
 - [x] Verify manual account unlock with before-and-after lockout checks
-- [ ] Practice Group Policy
+- [x] Create, link, refresh and verify an IT OU Group Policy restriction
+- [ ] Verify GPO rollback and test a user outside the IT OU
 - [ ] Practice Ubuntu administration
 - [ ] Analyze network traffic with Wireshark
 - [ ] Explore security monitoring with Wazuh
@@ -99,14 +100,24 @@ Configured WireGuard to practice secure access to the home lab.
 
 [Read the full Active Directory lab walkthrough and view all nine cropped original screenshots](active-directory-lab.md).
 
-## IT Support Specialist Project — December 25–27, 2026
+## IT Support Specialist Project — December 25–28, 2026
 
-Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a completed password reset and forced password change with successful domain sign-in, domain discovery, departmental folder creation, an initial NTFS permissions audit, and account lockout recovery with successful domain sign-in.
+Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a completed password reset and forced password change with successful domain sign-in, domain discovery, departmental folder creation, an initial NTFS permissions audit, account lockout recovery with successful domain sign-in, and Group Policy deployment with enforced Control Panel restrictions.
 
 [Read the IT Support Specialist lab, troubleshooting cases and commands](it-support-specialist-lab.md).
 
+### Group Policy (GPO) — verified exercise
+
+- Created and linked `IT-ControlPanel-Restriction` to the IT OU in `corp.test`.
+- Enabled the user-side policy restricting Control Panel and PC settings.
+- Used `gpupdate /force` and `gpresult /r` to verify the policy on the Windows 11 client.
+- Confirmed Control Panel was blocked for the IT test user.
+- Rollback and out-of-scope user testing remain pending.
+
+[View the GPO exercise, command explanations and troubleshooting notes](it-support-specialist-lab.md#7-group-policy-lab-restrict-control-panel-access-hd-006).
+
 ### Next Steps
 
-- Practice Group Policy (GPO) creation, linking, refresh and verification; rerun domain controller health checks.
+- Verify GPO rollback and scope with a non-IT test user; rerun domain controller health checks.
 - Complete FS01 identity/domain checks, configure group-based NTFS and SMB permissions, and test authorized and unauthorized access from Windows 11.
 - Document the remaining support tickets.
