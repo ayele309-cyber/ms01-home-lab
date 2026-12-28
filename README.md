@@ -22,7 +22,7 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - [ ] Publish SMB shares and verify allowed/denied access
 - [x] Detect account lockout, practice unlock command, and verify restored domain sign-in
 - [x] Repeat account lockout recovery workflow and verify original policy rollback before repeat test
-- [ ] Optional evidence refinement: capture manual unlock immediately between locked and unlocked checks
+- [x] Verify manual account unlock with before-and-after lockout checks
 - [ ] Practice Group Policy
 - [ ] Practice Ubuntu administration
 - [ ] Analyze network traffic with Wireshark
@@ -108,6 +108,5 @@ Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troublesh
 ### Next Steps
 
 - Practice Group Policy (GPO) creation, linking, refresh and verification; rerun domain controller health checks.
-- Optional: capture the exact manual unlock transition in one screenshot; account recovery and the final unlocked state have already been verified.
 - Complete FS01 identity/domain checks, configure group-based NTFS and SMB permissions, and test authorized and unauthorized access from Windows 11.
 - Document the remaining support tickets.
