@@ -1,11 +1,11 @@
 # IT Support Specialist Lab
 
-**Lab dates:** December 25–27, 2026  
+**Lab dates:** December 25–28, 2026  
 **Environment:** MS-01 / Proxmox VE, Windows Server, Windows 11, Active Directory (`corp.test`).
 
 ## Objective
 
-Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, troubleshoot account lockout, and prepare department-specific file shares. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update.
+Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, troubleshoot account lockout, prepare department-specific file shares, and troubleshoot Group Policy deployment and enforcement. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update.
 
 ## Environment
 
@@ -242,6 +242,84 @@ Set-ADDefaultDomainPasswordPolicy -Identity corp.test -LockoutThreshold 0
 Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold
 ~~~
 
+## 7. Group Policy lab: restrict Control Panel access (HD-006)
+
+**Exercise date:** December 27–28, 2026 (overnight lab session)  
+**Scenario:** Apply an administrative restriction to users in the IT organizational unit and verify the result from the affected Windows 11 user's session.
+
+### Create and scope the policy on DC01
+
+Opened Group Policy Management, created a dedicated Group Policy Object (GPO), and linked it to the IT organizational unit in the `corp.test` domain.
+
+~~~powershell
+gpmc.msc
+New-GPO -Name "IT-ControlPanel-Restriction"
+New-GPLink -Name "IT-ControlPanel-Restriction" -Target "OU=IT,DC=corp,DC=test"
+~~~
+
+| Command | Purpose |
+| --- | --- |
+| `gpmc.msc` | Opens the Group Policy Management Console (GPMC). |
+| `New-GPO` | Creates a named policy object; creation alone does not deploy it. |
+| `New-GPLink` | Links the policy to the specified OU so eligible objects can receive it. |
+
+In the Group Policy editor, I configured:
+
+**User Configuration → Policies → Administrative Templates → Control Panel → Prohibit access to Control Panel and PC settings → Enabled.**
+
+Because this is a user-side policy, the test targeted an IT OU user, rather than simply the workstation computer object. Creating and linking a GPO are separate steps from configuring its settings.
+
+### Refresh and validate on WIN11-CLIENT01
+
+Signed in as the IT test user Sarah (`corp\sjohnson`) and tested the effective policy.
+
+~~~cmd
+gpupdate /force
+gpresult /r
+control
+~~~
+
+| Command | Purpose | Observed result |
+| --- | --- | --- |
+| `gpupdate /force` | Reapplies user and computer policy settings. | Policy refresh performed. |
+| `gpresult /r` | Reports the resultant policy summary, including applied GPOs. | `IT-ControlPanel-Restriction` appeared in the test user's applied policies. |
+| `control` | Attempts to open Control Panel. | Access was blocked by the administrative restriction. |
+
+**Verified outcome:** The policy was linked, applied to the IT test user's session, and enforced on the Windows 11 client. The lab screenshots showed the policy application and the blocked Control Panel attempt. Screenshots are described here; no new screenshot files are published in this update.
+
+### Troubleshooting and rollback — pending verification
+
+Distinguished the administrative environment (DC01 with the GroupPolicy module) from the affected client session. The rollback attempt encountered command-context/parameter issues; restoration of Control Panel access was not confirmed.
+
+The following is the planned rollback and validation procedure, not a recorded successful result:
+
+~~~powershell
+# On DC01, with appropriate administrative permissions:
+Set-GPLink -Name "IT-ControlPanel-Restriction" -Target "OU=IT,DC=corp,DC=test" -LinkEnabled No
+~~~
+
+~~~cmd
+REM On WIN11-CLIENT01, in the affected user's session:
+gpupdate /force
+gpresult /r
+control
+~~~
+
+- [x] Create the dedicated GPO and link it to the IT OU.
+- [x] Enable the user-side Control Panel restriction.
+- [x] Refresh policy and verify the GPO in the client policy results.
+- [x] Confirm that Control Panel is blocked for the test user.
+- [ ] Verify that disabling the GPO link removes the restriction and restores access (sign out and back in if necessary).
+- [ ] Test a user outside the IT OU to confirm the intended scope.
+
+**Status:** Policy deployment and enforcement verified; rollback and out-of-scope control test remain open.
+
+### Help desk takeaways
+
+- Check the user's OU, the GPO link, and whether a setting is under User Configuration or Computer Configuration.
+- Use policy results to distinguish a configured GPO from an actually applied GPO; confirm the behavior directly in the affected session.
+- Before changing a policy, understand its intended scope and plan how to reverse it. Verify restoration before closing a rollback ticket.
+
 ## Training ticket status
 
 | Case | Work performed | Status |
@@ -251,6 +329,7 @@ Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold
 | HD-003 — Password reset | Reset password, forced change, verified successful domain sign-in and updated PasswordLastSet | Resolved |
 | HD-004 — File-server access | Prepared FS01, created departmental folders, audited initial ACL and group membership | In progress; SMB and access tests pending |
 | HD-005 — Account lockout | Configured threshold, detected lockout, practiced manual unlock, verified unlocked state and restored domain sign-in; verified rollback before repeat test | Resolved; manual unlock verified with before-and-after checks |
+| HD-006 — Group Policy | Created and linked IT Control Panel restriction; refreshed and confirmed applied GPO and blocked access on client | Deployment verified; rollback and out-of-scope test pending |
 
 ## Lessons learned
 
