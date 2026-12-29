@@ -1,7 +1,7 @@
-# Group Policy Scope Validation
+# Group Policy Scope Validation and Rollback
 
 **Date:** December 28, 2026  
-**Status:** Scope and enforcement verified; policy rollback pending.
+**Status:** Scope, enforcement, and rollback verified.
 
 ## Objective
 
@@ -48,6 +48,35 @@ control.exe
 
 The positive and negative functional tests demonstrate correct behavior for the two tested accounts.
 
+## Rollback validation
+
+After confirming the intended restriction, I performed an authorized lab rollback without deleting the policy object or modifying the test user's directory location or security-group membership.
+
+1. Opened Group Policy Management (`gpmc.msc`).
+2. Disabled the restriction GPO's link on the target organizational unit.
+3. Confirmed the link was disabled while the original policy object remained.
+4. Signed in as the original affected test user; confirmed identity with `whoami`.
+5. Refreshed policies and checked the effective user-side policy result.
+6. Retested Control Panel under the same user identity.
+
+```powershell
+whoami
+gpupdate /force
+gpresult /r /scope user
+control.exe
+```
+
+| Check | Before rollback | After rollback |
+| --- | --- | --- |
+| Policy link | Enabled | Disabled |
+| Computer and user policy refresh | Previously applied | Both completed successfully |
+| Restriction policy | Applied | Not applied |
+| Policy result reason | Applied | Disabled (Link) |
+| Control Panel | Restricted | Opened successfully |
+| Original policy object | Present | Preserved |
+
+**Result:** Rollback passed. The screenshots confirm both the policy-level change and restoration of the user-facing functionality. A disabled link preserves policy configuration for future authorized use; it does not delete the policy object.
+
 ## Evidence reviewed
 
 - Applied policy report for the targeted test account.
@@ -56,15 +85,18 @@ The positive and negative functional tests demonstrate correct behavior for the 
 - Comparison account login verification.
 - User-side policy report showing no applied user GPOs for the comparison account.
 - Successful Control Panel launch for the comparison account.
+- Management console showing the disabled policy link.
+- Successful computer and user policy refresh in the original affected user's session.
+- User policy report showing Disabled (Link) as the reason the restriction was not applied.
+- Successful Control Panel launch for the original affected user following rollback.
 
 Source screenshots were reviewed privately. This public write-up excludes raw images, account names, identifiers, network details, and credentials.
 
 ## Help desk takeaways
 
-Verify identity and organizational-unit placement before interpreting policy results. Check both effective policy and actual user-facing behavior. Test an intended and an out-of-scope account before closing a policy scope validation task.
+Verify identity and organizational-unit placement before interpreting policy results. Check both effective policy and actual user-facing behavior. Test an intended and an out-of-scope account before closing a policy scope validation task. During rollback, confirm the filtering reason and repeat the original functional test before closing the ticket.
 
 ## Remaining work
 
-- Verify authorized rollback and restoration of access for the targeted user.
 - Practice generating a detailed policy report and reviewing policy-related event logs.
 
