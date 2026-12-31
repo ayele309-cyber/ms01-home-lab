@@ -79,3 +79,5 @@ Windows Server administration, ADUC, NTFS ACLs, SMB sharing, least privilege, ro
 
 The configuration and results were reviewed from lab screenshots. Public documentation uses generalized identifiers and excludes raw screenshots, account names, domain names, addresses, security identifiers, and credentials.
 
+
+[Return to the home lab portfolio](README.md) · [Earlier file-server preparation and DNS troubleshooting](it-support-specialist-lab.md#4-file-server-preparation-and-dns-troubleshooting)

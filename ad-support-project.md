@@ -1,5 +1,7 @@
 # Active Directory & Windows IT Support — Practical Lab Project
 
+This earlier case-study document preserves the initial lab investigation. Later completed work is linked in the status table; historical observations should not be mistaken for the current status.
+
 ## Project objective
 
 Practice entry-level IT support in an isolated virtual lab using Windows Server, Active Directory, a Windows workstation, PowerShell, file services, and Group Policy. Demonstrate a help-desk workflow: investigate, make an authorized change, verify the outcome, and document the remaining work.
@@ -14,9 +16,9 @@ This public write-up uses anonymized lab identifiers and command placeholders. I
 | Manual account unlock | Recorded a locked-to-unlocked transition with the unlock command between both checks | Verified |
 | User access recovery | Confirmed domain sign-in during the initial recovery exercise | Verified |
 | Shared-folder preparation | Created four departmental folders and inspected the initial NTFS permissions | Verified (preparation only) |
-| File-share publication | Final share and effective permissions not independently confirmed | Incomplete |
+| File-share publication | [Later file-share publication, access and drive mapping validation](file-server-access-lab.md) | Verified for tested IT share |
 | Group Policy restriction | Linked targeted user policy, verified resultant policy, and demonstrated blocked Control Panel | Verified |
-| Policy rollback and remaining tests | Final rollback and client revalidation not confirmed | Incomplete |
+| Policy scope and rollback | [Later comparison of target and non-target users, plus rollback](gpo-scope-validation.md) | Verified |
 
 ## Case 1 — Account lockout and manual unlock
 
@@ -82,7 +84,7 @@ Get-ADGroupMember -Identity "<department-security-group>"
 
 **Evidence summary:** Prior recorded lab screenshots documented the folder listing, group membership and initial ACLs. They did not establish that restrictive NTFS permissions or working SMB shares were fully configured.
 
-### Pending validation
+### Initial pending validation (historical)
 
 - [ ] Confirm file-server identity, domain membership and secure channel.
 - [ ] Apply and verify least-privilege NTFS permissions, retaining administrative and system access.
@@ -98,6 +100,8 @@ Get-SmbShare
 Get-SmbShareAccess -Name "<share-name>"
 icacls "<department-folder>"
 ~~~
+
+**Follow-up:** The tested share's configuration and access tests were subsequently verified. See [the completed file-server access case study](file-server-access-lab.md) for results and remaining evidence limitations; the list above records the initial validation plan.
 
 **Lesson:** Effective network access depends on both SMB share permissions and NTFS permissions. Folder existence, group membership, share publication, and actual client access are four distinct checks.
 
@@ -139,7 +143,7 @@ control
 | Functional test | Windows displays a restriction dialog when Control Panel is launched | Confirms the expected user-facing result |
 | Rollback attempt | PowerShell displays CommandNotFoundException | The attempted reversal did not succeed |
 
-### Troubleshooting: policy rollback (incomplete)
+### Troubleshooting: initial rollback attempt (historical)
 
 The attempted link change was run on the wrong administration surface and returned a command-not-found error. The entered parameter was also incorrect. To repeat the rollback with proper authorization:
 
@@ -155,7 +159,7 @@ gpresult /r
 control
 ~~~
 
-Disabling the link preserves the GPO for future reuse. Refresh policy and verify both the resultant policy and restored access (sign out and back in if necessary). Successful rollback is not claimed because there is no verified result yet.
+Disabling the link preserves the GPO for future reuse. Refresh policy and verify both the resultant policy and restored access (sign out and back in if necessary). The initial attempt did not establish successful rollback. A later GUI exercise verified the disabled link, policy refresh, and restored Control Panel access; see [the completed scope and rollback case study](gpo-scope-validation.md).
 
 The separate workstation inactivity-lock policy is also not yet verified.
 

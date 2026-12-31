@@ -100,3 +100,5 @@ Verify identity and organizational-unit placement before interpreting policy res
 
 - Practice generating a detailed policy report and reviewing policy-related event logs.
 
+
+[Return to the home lab portfolio](README.md) · [Initial Group Policy deployment](it-support-specialist-lab.md#7-group-policy-lab-restrict-control-panel-access-hd-006)

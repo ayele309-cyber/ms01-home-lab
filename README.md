@@ -1,8 +1,29 @@
-# MS-01 Home Lab
+# MS-01 Home Lab — IT Support Portfolio
 
-I am building this home lab to practice IT support and cybersecurity skills and document what I learn.
+Hands-on Tier 1 IT support and Windows administration practice in a virtualized home lab. The case studies demonstrate a help-desk workflow: investigate, make an authorized lab change, validate the result, and document the outcome.
 
-## Equipment
+**Current phase:** IT support only. Cybersecurity projects are deferred until this phase is complete.
+
+## IT support projects
+
+| Project / ticket | Skills demonstrated | Evidence status |
+| --- | --- | --- |
+| [Lab infrastructure](#lab-infrastructure) | Proxmox VE, virtualization, network connectivity and remote management | Setup documented; off-Wi-Fi VPN test pending |
+| [Active Directory and Windows 11](active-directory-lab.md) | AD DS, DNS, domain join, organizational units, security groups | Verified |
+| [HD-001 — Domain discovery and DNS](it-support-specialist-lab.md#1-domain-connectivity-and-identity) | Domain membership, secure channel, DNS and domain-controller discovery | Verified |
+| [HD-002 — User and group administration](it-support-specialist-lab.md#2-user-and-group-administration) | ADUC, PowerShell, user and group membership | Verified |
+| [HD-003 — Password reset](it-support-specialist-lab.md#3-help-desk-case-password-reset) | Reset, required password change, restored domain sign-in | Resolved |
+| [HD-004 — File server and network drive mapping](file-server-access-lab.md) | NTFS and SMB permissions, authorized/denied access, file operations, manual and GPO drive mapping | Verified for tested IT share |
+| [HD-005 — Account lockout and unlock](it-support-specialist-lab.md#6-help-desk-case-account-lockout-and-recovery-hd-005) | Lockout policy, detection, manual unlock, restored access | Resolved; final policy reset not reverified |
+| [HD-006 — Group Policy scope and rollback](gpo-scope-validation.md) | GPO deployment, IT vs. non-IT comparison, policy refresh, rollback | Verified |
+| [HD-007 — Event Viewer troubleshooting](windows-event-viewer-lab.md) | Authentication events, lockout/unlock correlation, GPO operational logs | GUI investigation verified |
+| [HD-008 — DHCP / APIPA troubleshooting](network-dhcp-apipa-lab.md) | DHCP timeout diagnosis, APIPA identification, connectivity and DNS retests | Symptoms and connectivity recovery checks verified; DHCP lease restoration pending evidence |
+
+The [IT support lab walkthrough](it-support-specialist-lab.md) includes detailed hands-on steps and PowerShell commands. The [earlier AD support project](ad-support-project.md) preserves the original investigation and links to the later completed case studies.
+
+## Lab infrastructure
+
+### Equipment
 - **Lab computer:** MINISFORUM MS-01
 - **Processor:** Intel Core i9-13900H, 14 cores and 20 logical processors
 - **Memory:** 64 GB RAM
@@ -10,38 +31,14 @@ I am building this home lab to practice IT support and cybersecurity skills and 
 - **Initial operating system:** Windows 11 Pro; now running Proxmox VE
 - **Virtualization:** Enabled
 - **Management laptop:** Used to access GitHub and document the lab
-## Project Roadmap
-- [x] Install and configure Proxmox
-- [x] Set up Windows Server with Active Directory and DNS
-- [x] Connect a Windows 11 client to the domain
-- [x] Create organizational units, a test user, and a security group
-- [x] Verify additional AD user and IT-Staff group membership
-- [x] Practice password reset and verify forced-change prompt
-- [x] Complete John's password change and verify domain sign-in
-- [x] Create departmental file-server folders and inspect NTFS permissions
-- [ ] Publish SMB shares and verify allowed/denied access
-- [x] Detect account lockout, practice unlock command, and verify restored domain sign-in
-- [x] Repeat account lockout recovery workflow and verify original policy rollback before repeat test
-- [x] Verify manual account unlock with before-and-after lockout checks
-- [x] Create, link, refresh and verify an IT OU Group Policy restriction
-- [ ] Verify GPO rollback and test a user outside the IT OU
-- [ ] Practice Ubuntu administration
-- [ ] Analyze network traffic with Wireshark
-- [ ] Explore security monitoring with Wazuh
 
-## Progress
-- [x] Confirm the MS-01 hardware specifications
-- [x] Plan the network and virtual machines
-- [x] Document Proxmox, WireGuard, and Active Directory evidence
-
-## Documentation
-Each project will include its goal, setup steps, screenshots, troubleshooting notes, and lessons learned.
-## Hardware Verification
+### Hardware Verification
 
 Confirmed the CPU specifications and that hardware virtualization is enabled.
 
 ![CPU specifications and virtualization enabled](cpu-virtualization.png)
-## Network Verification
+
+### Network Verification
 
 In the initial network setup, the MS-01 connected by Ethernet to a TP-Link extender, which connected wirelessly to the Verizon router.
 
@@ -52,15 +49,18 @@ In the initial network setup, the MS-01 connected by Ethernet to a TP-Link exten
 These checks confirm basic connectivity; they do not measure download speed or long-term stability.
 
 ![Network connectivity and DNS tests](Network-verification.png)
-## Proxmox Installation
+
+### Proxmox Installation
 
 Installed Proxmox VE on the MINISFORUM MS-01 and reached its web management interface.
 
 - [x] Install Proxmox VE
 - [x] Access the web interface
 - [x] Create the first virtual machine: vpn01 (VM 100)
+
 ![Proxmox vpn01 VM running with 2 CPUs, 2 GB RAM, and a 32 GB disk](proxmox-vpn01.png)
-## WireGuard VPN
+
+### WireGuard VPN
 
 Configured WireGuard to practice secure access to the home lab.
 
@@ -68,25 +68,25 @@ Configured WireGuard to practice secure access to the home lab.
 - Connected the WireGuard client.
 - Reached the Proxmox login page from my phone.
 
-### Lessons Learned
+#### Lessons Learned
 
 - WireGuard uses UDP for its VPN traffic.
 - TCP and UDP do not provide encryption by themselves.
 - WireGuard and Wireshark serve different purposes: VPN connectivity and packet analysis.
 
-### Next Steps
+#### VPN follow-up
 
 - Verify VPN access with phone Wi-Fi disabled.
 - Document additional remote-access troubleshooting as needed.
 
-## Windows Server and Active Directory Lab
+### Windows Server and Active Directory
 
 | VM ID | VM | Role |
 | --- | --- | --- |
 | 100 | vpn01 | WireGuard VPN |
 | 101 | Win-Client | Windows 11 (WIN11-CLIENT01) |
 | 102 | DC01 | Windows Server 2025, AD DS, DNS |
-| 106 | FS01 | Windows Server file-server lab (in progress) |
+| 106 | FS01 | Windows Server file-server lab |
 
 - Created the `corp.test` Active Directory forest and verified AD DS and DNS services.
 - Joined WIN11-CLIENT01 to the domain and verified `DomainJoined: YES` and its computer object in AD.
@@ -100,24 +100,15 @@ Configured WireGuard to practice secure access to the home lab.
 
 [Read the full Active Directory lab walkthrough and view all nine cropped original screenshots](active-directory-lab.md).
 
-## IT Support Specialist Project — December 25–28, 2026
+## Remaining IT support validation
 
-Practiced Tier 1 support tasks using Active Directory, PowerShell, DNS troubleshooting and a file-server lab. Verified user and group management, a completed password reset and forced password change with successful domain sign-in, domain discovery, departmental folder creation, an initial NTFS permissions audit, account lockout recovery with successful domain sign-in, and Group Policy deployment with enforced Control Panel restrictions.
+- Capture the post-recovery IPv4 address, DHCP lease and gateway on the affected Windows client; verify removal of any temporary lab-only DHCP test rule and retest domain connectivity.
+- Troubleshoot the separate Remote Desktop connection to DC01; successful console access through Proxmox is not an RDP test.
+- Rerun the full domain-controller health checks; earlier `dcdiag` output included SystemLog errors.
+- Verify the final account-lockout policy state and capture fresh sign-in after the final manual unlock if needed.
+- Optional enhancements: fresh GPO drive deployment without an existing mapping, other department-share access tests, detailed GPO report, PowerShell event queries, workstation inactivity policy, off-Wi-Fi VPN test, and Ubuntu administration.
 
-[Read the IT Support Specialist lab, troubleshooting cases and commands](it-support-specialist-lab.md).
+## Evidence and documentation
 
-### Group Policy (GPO) — verified exercise
+Completed items are based on the recorded lab evidence described in each case study. Partial or planned checks are labeled separately; this repository does not imply a live production environment. Existing cropped lab screenshots are retained, and recent raw screenshots are kept private. No new credentials, private keys, management URLs or environment-specific network identifiers are included.
 
-- Created and linked `IT-ControlPanel-Restriction` to the IT OU in `corp.test`.
-- Enabled the user-side policy restricting Control Panel and PC settings.
-- Used `gpupdate /force` and `gpresult /r` to verify the policy on the Windows 11 client.
-- Confirmed Control Panel was blocked for the IT test user.
-- Rollback and out-of-scope user testing remain pending.
-
-[View the GPO exercise, command explanations and troubleshooting notes](it-support-specialist-lab.md#7-group-policy-lab-restrict-control-panel-access-hd-006).
-
-### Next Steps
-
-- Verify GPO rollback and scope with a non-IT test user; rerun domain controller health checks.
-- Complete FS01 identity/domain checks, configure group-based NTFS and SMB permissions, and test authorized and unauthorized access from Windows 11.
-- Document the remaining support tickets.

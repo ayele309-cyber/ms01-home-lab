@@ -55,3 +55,5 @@ The operational records concern the domain controller's computer policy cycle. T
 All findings above were reviewed against original lab screenshots. Raw screenshots and environment-specific identities and infrastructure details are intentionally omitted from this public write-up. No event records were cleared or modified during this exercise. The GUI tasks are complete. PowerShell-based event querying and an HTML Group Policy report were not verified as part of this exercise.
 
 [Related Group Policy scope and rollback case study](gpo-scope-validation.md)
+
+[Return to the home lab portfolio](README.md)

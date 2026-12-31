@@ -1,11 +1,11 @@
 # IT Support Specialist Lab
 
-**Lab dates:** December 25–28, 2026  
+**Lab dates:** December 25–28, 2026 (follow-up case studies through December 31)  
 **Environment:** MS-01 / Proxmox VE, Windows Server, Windows 11, Active Directory (`corp.test`).
 
 ## Objective
 
-Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, troubleshoot account lockout, prepare department-specific file shares, and troubleshoot Group Policy deployment and enforcement. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update.
+Practice realistic Tier 1 IT support tasks: troubleshoot domain connectivity, manage users and groups, reset a forgotten password, troubleshoot account lockout, prepare department-specific file shares, and troubleshoot Group Policy deployment and enforcement. The observations below are based on actual lab screenshots; remaining tests are listed separately. New screenshots are not included in this public repository update. Sections 4–5 and 7 preserve the initial investigations; later verified outcomes are linked below.
 
 ## Environment
 
@@ -145,7 +145,9 @@ net group IT-Staff /domain
 
 **Observed:** Both `jmith` and `sjohnson` were listed in IT-Staff. The IT folder ACL still showed inherited BUILTIN\Users entries. Creating folders is not equivalent to publishing network shares or restricting them to department members.
 
-**Remaining work:** Confirm which server hosts the folders, verify its hostname, domain membership and trust, then configure least-privilege NTFS and SMB permissions while retaining SYSTEM and administrator access. Review existing ACLs before changing inheritance. Use `Get-SmbShare` and `Get-SmbShareAccess` to verify share configuration. From a Windows client, test the real UNC path with an authorized IT member and a nonmember account, including read, write and denied-access checks. Document the results before closing the ticket.
+**Remaining work at this stage (later superseded):** Confirm which server hosts the folders, verify its hostname, domain membership and trust, then configure least-privilege NTFS and SMB permissions while retaining SYSTEM and administrator access. Review existing ACLs before changing inheritance. Use `Get-SmbShare` and `Get-SmbShareAccess` to verify share configuration. From a Windows client, test the real UNC path with an authorized IT member and a nonmember account, including read, write and denied-access checks. Document the results before closing the ticket.
+
+**Follow-up — December 30:** The [file-server access and mapped drive case study](file-server-access-lab.md) documents the later verified IT share: server domain membership, NTFS and SMB permissions, authorized access, permission denial, create/read/modify/delete, group membership and drive mapping. See its evidence boundaries for tests not independently validated.
 
 ## 6. Help desk case: account lockout and recovery (HD-005)
 
@@ -235,6 +237,8 @@ The final screenshot records the locked-to-unlocked transition with the administ
 
 **Status: Resolved (HD-005).** Manual unlock verification completed. The original threshold rollback was verified before the repeat exercise; the five-attempt threshold was subsequently re-enabled for continued lab practice.
 
+The later [Event Viewer case study](windows-event-viewer-lab.md#account-lockout-and-recovery-correlation) separately corroborates an administrative unlock through correlated audit events. A successful unlock event and a successful user sign-in remain distinct checks.
+
 Optional rollback command for the isolated lab (not a production recommendation):
 
 ~~~powershell
@@ -287,11 +291,11 @@ control
 
 **Verified outcome:** The policy was linked, applied to the IT test user's session, and enforced on the Windows 11 client. The lab screenshots showed the policy application and the blocked Control Panel attempt. Screenshots are described here; no new screenshot files are published in this update.
 
-### Troubleshooting and rollback — pending verification
+### Troubleshooting and initial rollback attempt — historical
 
 Distinguished the administrative environment (DC01 with the GroupPolicy module) from the affected client session. The rollback attempt encountered command-context/parameter issues; restoration of Control Panel access was not confirmed.
 
-The following is the planned rollback and validation procedure, not a recorded successful result:
+The following was the planned command-line rollback and validation procedure; the later successful rollback was performed and verified through the GUI as documented in the follow-up case study.
 
 ~~~powershell
 # On DC01, with appropriate administrative permissions:
@@ -309,10 +313,10 @@ control
 - [x] Enable the user-side Control Panel restriction.
 - [x] Refresh policy and verify the GPO in the client policy results.
 - [x] Confirm that Control Panel is blocked for the test user.
-- [ ] Verify that disabling the GPO link removes the restriction and restores access (sign out and back in if necessary).
-- [ ] Test a user outside the IT OU to confirm the intended scope.
+- [x] Later verified that disabling the GPO link removed the restriction and restored access.
+- [x] Later tested a user outside the IT OU and confirmed normal Control Panel access.
 
-**Status:** Policy deployment and enforcement verified; rollback and out-of-scope control test remain open.
+**Status:** Policy deployment and enforcement, rollback, and the out-of-scope control test are verified. See [the follow-up scope and rollback case study](gpo-scope-validation.md) for the comparison results and restoration evidence.
 
 ### Help desk takeaways
 
@@ -327,9 +331,11 @@ control
 | HD-001 — Domain discovery / DNS | Checked membership and secure channel, corrected command context, verified internal DNS and DC discovery | Verified checks |
 | HD-002 — User/group administration | Created user, assigned IT-Staff membership, verified the group | Verified |
 | HD-003 — Password reset | Reset password, forced change, verified successful domain sign-in and updated PasswordLastSet | Resolved |
-| HD-004 — File-server access | Prepared FS01, created departmental folders, audited initial ACL and group membership | In progress; SMB and access tests pending |
+| HD-004 — [File-server access](file-server-access-lab.md) | Prepared FS01, configured tested IT share and permissions, validated access and file operations, mapped the drive | Verified for the tested IT share |
 | HD-005 — Account lockout | Configured threshold, detected lockout, practiced manual unlock, verified unlocked state and restored domain sign-in; verified rollback before repeat test | Resolved; manual unlock verified with before-and-after checks |
-| HD-006 — Group Policy | Created and linked IT Control Panel restriction; refreshed and confirmed applied GPO and blocked access on client | Deployment verified; rollback and out-of-scope test pending |
+| HD-006 — [Group Policy](gpo-scope-validation.md) | Deployed restriction; verified IT and non-IT results; disabled link and restored access | Verified |
+| HD-007 — [Event Viewer](windows-event-viewer-lab.md) | Reviewed authentication, lockout/unlock, and policy-processing events | GUI investigation verified |
+| HD-008 — [DHCP / APIPA](network-dhcp-apipa-lab.md) | Documented DHCP timeout and APIPA; performed successful connectivity and DNS retests | DHCP lease restoration pending evidence |
 
 ## Lessons learned
 

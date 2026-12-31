@@ -68,13 +68,13 @@ When looking up John Smith, I initially saw "Name Not Found" because the object 
 - Organizational unit, user and security group administration
 - Troubleshooting directory-object lookup and documenting results
 
-## Next steps
+## Follow-up case studies
 
-- Test John Smith's domain sign-in from WIN11-CLIENT01 and verify the logged-on identity.
-- Move the client computer to the Workstations OU if it is still in Computers.
-- Practice password resets, account unlocks, and additional group memberships.
-- Configure a shared folder with group-based permissions.
-- Practice Group Policy.
-- Rerun domain controller health diagnostics.
+- [Verified domain sign-in, password reset, user/group management and account unlock](it-support-specialist-lab.md).
+- [Verified departmental share access and drive mapping](file-server-access-lab.md).
+- [Verified Group Policy deployment, scope and rollback](gpo-scope-validation.md).
+- [Windows Event Viewer troubleshooting](windows-event-viewer-lab.md).
+
+**Remaining:** Confirm whether the client computer needs to be moved into the Workstations OU, and rerun full domain-controller health diagnostics.
 
 The images are original lab evidence. Passwords, private keys, screenshots containing personal account details, and publicly routable network addresses are excluded. Photos have been cropped to remove the surrounding background and browser address bars.
